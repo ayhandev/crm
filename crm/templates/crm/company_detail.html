@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <nav class="flex text-sm text-gray-500 mb-6">
+        <a href="{% url 'crm:company_list' %}" class="hover:text-blue-600">Компании</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800 font-medium">{{ company.name }}</span>
+    </nav>
+
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-extrabold text-gray-900">{{ company.name }}</h2>
+        <a href="{% url 'crm:company_edit' company.pk %}" class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-xl hover:bg-gray-50 transition shadow-sm flex items-center">
+            <i class="fas fa-edit mr-2 text-xs"></i> Редактировать
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="md:col-span-1 space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Реквизиты</h3>
+                <ul class="space-y-4">
+                    <li><span class="text-gray-400 block text-[10px] uppercase font-bold">ИНН</span> <span class="font-medium text-gray-900">{{ company.inn }}</span></li>
+                    <li><span class="text-gray-400 block text-[10px] uppercase font-bold">Юр. адрес</span> <span class="text-sm text-gray-700">{{ company.legal_address }}</span></li>
+                    <li><span class="text-gray-400 block text-[10px] uppercase font-bold">Контакт</span> <span class="font-medium text-gray-900">{{ company.contact_person }}</span></li>
+                    <li><span class="text-gray-400 block text-[10px] uppercase font-bold">Связь</span> 
+                        <div class="text-sm text-blue-600 font-medium">{{ company.phone }}</div>
+                        <div class="text-xs text-gray-500">{{ company.email|default:"" }}</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Документация</h3>
+                {% if company.document_scan %}
+                    <a href="{{ company.document_scan.url }}" class="flex items-center p-3 bg-blue-50 text-blue-700 rounded-xl hover:bg-blue-600 hover:text-white transition group">
+                        <i class="fas fa-file-contract text-xl mr-3"></i>
+                        <span class="text-xs font-bold uppercase">Открыть скан</span>
+                    </a>
+                {% else %}
+                    <p class="text-gray-400 italic text-xs text-center py-2">Документы не загружены</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
+                    <h3 class="font-bold text-gray-800"><i class="fas fa-history mr-2 text-blue-500"></i> История контактов</h3>
+                    <button onclick="toggleHistoryForm()" class="text-[10px] bg-blue-600 text-white px-3 py-1.5 rounded-lg uppercase font-bold hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-1"></i> Добавить запись
+                    </button>
+                </div>
+
+                <div id="add-history-form" class="hidden p-6 bg-blue-50/30 border-b border-gray-100">
+                    <form action="{% url 'crm:add_contact_history' company.pk %}" method="post" class="space-y-4">
+                        {% csrf_token %}
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="md:col-span-1">
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Дата</label>
+                                {{ history_form.contact_date }}
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Суть разговора</label>
+                                {{ history_form.summary }}
+                            </div>
+                        </div>
+                        <div class="flex justify-end space-x-3">
+                            <button type="button" onclick="toggleHistoryForm()" class="text-xs text-gray-500 font-bold uppercase px-4">Отмена</button>
+                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 transition">
+                                Сохранить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="p-6">
+                    <div class="flow-root">
+                        <ul class="-mb-8">
+                            {% for history in company.contact_history.all %}
+                            <li>
+                                <div class="relative pb-8">
+                                    {% if not forloop.last %}
+                                    <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-100" aria-hidden="true"></span>
+                                    {% endif %}
+                                    <div class="relative flex space-x-3">
+                                        <div>
+                                            <span class="h-8 w-8 rounded-full bg-blue-50 flex items-center justify-center ring-8 ring-white">
+                                                <i class="fas fa-comment-alt text-blue-500 text-xs"></i>
+                                            </span>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <p class="text-xs font-bold text-gray-500 uppercase">{{ history.contact_date|date:"d.m.Y" }}</p>
+                                            </div>
+                                            <div class="text-sm text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                                {{ history.summary }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            {% empty %}
+                            <li class="text-center py-4 text-gray-400 italic text-sm">История контактов пуста</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50/50 rounded-2xl p-6 border border-amber-100">
+                <h3 class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2">Общие примечания</h3>
+                <p class="text-sm text-amber-900 leading-relaxed">
+                    {{ company.notes|default:"Дополнительных примечаний нет." }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleHistoryForm() {
+        const form = document.getElementById('add-history-form');
+        form.classList.toggle('hidden');
+    }
+</script>
+{% endblock %}

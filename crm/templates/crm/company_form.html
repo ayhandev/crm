@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <nav class="flex text-sm text-gray-500 mb-6">
+        <a href="{% url 'crm:company_list' %}" class="hover:text-blue-600">Компании</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800 font-medium">Новая компания</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
+        <h2 class="text-3xl font-extrabold text-gray-900 mb-8">Регистрация компании</h2>
+        
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="flex flex-col space-y-2">
+                    <label for="{{ field.id_for_label }}" class="text-sm font-semibold text-gray-700 ml-1">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <p class="text-xs text-gray-400 mt-1">{{ field.help_text }}</p>
+                    {% endif %}
+                    
+                    {% for error in field.errors %}
+                        <p class="text-red-500 text-xs mt-1 font-medium">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="pt-6 flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition shadow-lg shadow-blue-200">
+        Сохранить запись
+    </button>
+    <a href="{% url 'crm:company_list' %}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-8 py-3 rounded-xl font-bold text-center transition">
+        Отмена
+    </a>
+</div>
+        </form>
+    </div>
+</div>
+{% endblock %}

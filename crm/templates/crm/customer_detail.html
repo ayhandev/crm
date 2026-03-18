@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="flex text-sm text-gray-500 mb-6">
+    <a href="{% url 'crm:customer_list' %}" class="hover:text-blue-600">Договора</a>
+    <span class="mx-2">/</span>
+    <span class="text-gray-800 font-medium">Заказ: {{ customer.last_name }} {{ customer.first_name }}</span>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            
+            <div class="flex justify-between items-start mb-4">
+                <form action="{% url 'crm:update_status' customer.pk %}" method="post" id="status-form">
+                    {% csrf_token %}
+                    <select name="status" onchange="this.form.submit()" 
+                        class="px-3 py-1 rounded-md text-xs font-bold uppercase cursor-pointer outline-none border-none
+                        {% if customer.status == 'new' %}bg-emerald-100 text-emerald-700
+                        {% elif customer.status == 'work' %}bg-purple-100 text-purple-700
+                        {% else %}bg-orange-100 text-orange-700{% endif %}">
+                        
+                        {% for value, label in customer.STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if customer.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <a href="{% url 'crm:customer_edit' customer.pk %}" class="text-gray-400 hover:text-blue-600 transition">
+                    <i class="fas fa-edit"></i> <span class="text-xs ml-1 uppercase font-bold">Изменить</span>
+                </a>
+            </div>
+
+            <h2 class="text-2xl font-bold text-gray-900 mb-1">{{ customer.last_name }} {{ customer.first_name }}</h2>
+            <p class="text-blue-600 text-sm font-medium mb-6">Строитель: {{ customer.company.name }}</p>
+
+            <ul class="space-y-4 text-sm">
+                <li><span class="text-gray-400 block text-xs uppercase font-bold">Бюджет</span> <span class="font-bold text-lg">{{ customer.budget|default:"0" }} руб.</span></li>
+                <li><span class="text-gray-400 block text-xs uppercase font-bold">Телефон</span> 
+                    <a href="tel:{{ customer.phone }}" class="text-blue-600 hover:underline">{{ customer.phone }}</a>
+                </li>
+                <li><span class="text-gray-400 block text-xs uppercase font-bold">Адрес</span> {{ customer.object_address }}</li>
+                <li><span class="text-gray-400 block text-xs uppercase font-bold">Срок сдачи</span> {{ customer.deadline_date|date:"d.m.Y"|default:"Не указан" }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2 space-y-6">
+        
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-tasks mr-2 text-orange-500"></i> Выполненные этапы</h3>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <form action="{% url 'crm:toggle_stage' customer.pk 'step_foundation' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full p-3 rounded-lg border transition-all flex flex-col items-center 
+                        {% if customer.step_foundation %}border-green-200 bg-green-50 text-green-700{% else %}border-gray-200 text-gray-400 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+                        <i class="fas {% if customer.step_foundation %}fa-check-circle{% else %}fa-circle{% endif %} text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold uppercase">Фундамент</span>
+                    </button>
+                </form>
+
+                <form action="{% url 'crm:toggle_stage' customer.pk 'step_walls_1' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full p-3 rounded-lg border transition-all flex flex-col items-center 
+                        {% if customer.step_walls_1 %}border-green-200 bg-green-50 text-green-700{% else %}border-gray-200 text-gray-400 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+                        <i class="fas {% if customer.step_walls_1 %}fa-check-circle{% else %}fa-circle{% endif %} text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold uppercase">Стены 1эт.</span>
+                    </button>
+                </form>
+
+                <form action="{% url 'crm:toggle_stage' customer.pk 'step_walls_2' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full p-3 rounded-lg border transition-all flex flex-col items-center 
+                        {% if customer.step_walls_2 %}border-green-200 bg-green-50 text-green-700{% else %}border-gray-200 text-gray-400 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+                        <i class="fas {% if customer.step_walls_2 %}fa-check-circle{% else %}fa-circle{% endif %} text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold uppercase">Стены 2эт.</span>
+                    </button>
+                </form>
+
+                <form action="{% url 'crm:toggle_stage' customer.pk 'step_roof' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full p-3 rounded-lg border transition-all flex flex-col items-center 
+                        {% if customer.step_roof %}border-green-200 bg-green-50 text-green-700{% else %}border-gray-200 text-gray-400 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+                        <i class="fas {% if customer.step_roof %}fa-check-circle{% else %}fa-circle{% endif %} text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold uppercase">Крыша</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-file-invoice-dollar mr-2 text-blue-500"></i> Документы</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% if customer.plans %}
+                    <a href="{{ customer.plans.url }}" download class="flex items-center p-3 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-600 hover:text-white transition">
+                        <i class="fas fa-file-pdf mr-3 text-xl"></i> Планы участка
+                    </a>
+                {% endif %}
+                {% if customer.estimates %}
+                    <a href="{{ customer.estimates.url }}" download class="flex items-center p-3 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-600 hover:text-white transition">
+                        <i class="fas fa-file-excel mr-3 text-xl"></i> Смета
+                    </a>
+                {% endif %}
+                {% if customer.other_docs %}
+                    <a href="{{ customer.other_docs.url }}" download class="flex items-center p-3 bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-600 hover:text-white transition">
+                        <i class="fas fa-file-archive mr-3 text-xl"></i> Доп. файлы
+                    </a>
+                {% endif %}
+                
+                {% if not customer.plans and not customer.estimates and not customer.other_docs %}
+                    <p class="text-gray-400 text-sm italic">Документы еще не загружены</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

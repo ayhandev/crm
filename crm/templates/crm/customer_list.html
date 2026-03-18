@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 space-y-4 md:space-y-0">
+    <h2 class="text-2xl font-bold text-gray-800">Договора (Заказы)</h2>
+    <a href="{% url 'crm:customer_add' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center justify-center">
+        <i class="fas fa-plus mr-2 text-sm"></i> Создать запись
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
+            <thead>
+                <tr class="bg-gray-50 text-gray-500 text-xs uppercase border-b border-gray-200">
+                    <th class="p-4 font-semibold">ФИО Заказчика</th>
+                    <th class="p-4 font-semibold">Телефон</th>
+                    <th class="p-4 font-semibold">Адрес объекта</th>
+                    <th class="p-4 font-semibold">Статус</th>
+                    <th class="p-4 font-semibold">Строитель</th>
+                    <th class="p-4 font-semibold">Сумма</th>
+                    <th class="p-4 font-semibold text-center" title="Фундамент">Фунд.</th>
+                    <th class="p-4 font-semibold text-center" title="Стены 1 этаж">Ст. 1</th>
+                    <th class="p-4 font-semibold text-center" title="Стены 2 этаж">Ст. 2</th>
+                    <th class="p-4 font-semibold text-center" title="Крыша">Крыша</th>
+                    <th class="p-4 font-semibold">План. срок</th>
+                    <th class="p-4 font-semibold text-center"><i class="fas fa-bars"></i></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for customer in customers %}
+                <tr class="hover:bg-blue-50 transition duration-150 cursor-pointer" 
+                    onclick="window.location='{% url 'crm:customer_detail' customer.pk %}';">
+                    
+                    <td class="p-4 font-medium text-gray-800">
+                        {{ customer.last_name }} {{ customer.first_name }}
+                    </td>
+                    
+                    <td class="p-4">
+                        <a href="tel:{{ customer.phone }}" 
+                           onclick="event.stopPropagation();" 
+                           class="text-blue-600 hover:underline text-xs">
+                            {{ customer.phone }}
+                        </a>
+                    </td>
+                    
+                    <td class="p-4 text-gray-600 truncate max-w-[150px]">{{ customer.object_address }}</td>
+                    
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase
+                            {% if customer.status == 'new' %}bg-emerald-100 text-emerald-700
+                            {% elif customer.status == 'work' %}bg-purple-100 text-purple-700
+                            {% else %}bg-orange-100 text-orange-700{% endif %}">
+                            {{ customer.get_status_display }}
+                        </span>
+                    </td>
+                    
+                    <td class="p-4 text-blue-500 text-xs">{{ customer.company.name }}</td>
+                    
+                    <td class="p-4 font-bold text-gray-700">{{ customer.budget|default:"0" }} ₽</td>
+                    
+                    <td class="p-4 text-center">
+                        {% if customer.step_foundation %}<i class="fas fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+                    </td>
+                    <td class="p-4 text-center">
+                        {% if customer.step_walls_1 %}<i class="fas fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+                    </td>
+                    <td class="p-4 text-center">
+                        {% if customer.step_walls_2 %}<i class="fas fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+                    </td>
+                    <td class="p-4 text-center">
+                        {% if customer.step_roof %}<i class="fas fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+                    </td>
+                    
+                    <td class="p-4 text-gray-500 text-xs">{{ customer.deadline_date|date:"d.m.Y"|default:"—" }}</td>
+                    
+                    <td class="p-4 text-center">
+                        <i class="fas fa-chevron-right text-gray-300"></i>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="12" class="p-12 text-center text-gray-400">Заказы пока не созданы</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto pb-12">
+    <nav class="flex text-sm text-gray-500 mb-6">
+        <a href="{% url 'crm:customer_list' %}" class="hover:text-blue-600">Договора (Заказы)</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800 font-medium">Новая запись</span>
+    </nav>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-info-circle mr-2 text-blue-500"></i> Основные данные</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="block text-xs font-bold text-gray-500 mb-1">Имя</label>{{ form.first_name }}</div>
+                        <div><label class="block text-xs font-bold text-gray-500 mb-1">Фамилия</label>{{ form.last_name }}</div>
+                    </div>
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Телефон</label>{{ form.phone }}</div>
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Строитель</label>{{ form.company }}</div>
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Адрес объекта</label>{{ form.object_address }}</div>
+                </div>
+                <div class="space-y-4">
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Статус заказа</label>{{ form.status }}</div>
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Сумма строительства (₽)</label>{{ form.budget }}</div>
+                    <div><label class="block text-xs font-bold text-gray-500 mb-1">Плановый срок окончания</label>{{ form.deadline_date }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-tasks mr-2 text-orange-500"></i> Этапы выполнения работ</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200">{{ form.step_foundation }} <span class="ml-2 text-sm">Фундамент</span></div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200">{{ form.step_walls_1 }} <span class="ml-2 text-sm">Стены 1 эт.</span></div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200">{{ form.step_walls_2 }} <span class="ml-2 text-sm">Стены 2 эт.</span></div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200">{{ form.step_roof }} <span class="ml-2 text-sm">Крыша</span></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-folder-open mr-2 text-emerald-500"></i> Файлы и Документы</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">План проекта</label>{{ form.plans }}</div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">Смета</label>{{ form.estimates }}</div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">Документы к договору</label>{{ form.other_docs }}</div>
+            </div>
+            <div class="p-6 pt-0"><label class="block text-xs font-bold text-gray-500 mb-1">Скрытые комментарии</label>{{ form.internal_notes }}</div>
+        </div>
+
+        <div class="flex justify-end space-x-4">
+            <a href="{% url 'crm:customer_list' %}" class="px-6 py-3 text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition">Отменить</a>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition">Сохранить заказ</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
